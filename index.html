@@ -153,7 +153,7 @@ var startTime = null;
 var elapsed = 0;
 var timerInterval = null;
 var statInterval = null;
-var history = [];
+var pastRuns = [];
 
 var typeArea   = document.getElementById('type-area');
 var statWpm    = document.getElementById('stat-wpm');
@@ -221,7 +221,7 @@ function onType() {
   if (typed.length >= passage.length) {
     clearInterval(statInterval);
     elapsed = (Date.now() - startTime) / 1000;
-    var finalWpm = Math.round(passage.trim().split(/\s+/).length / (elapsed / 60));
+    var finalWpm = Math.round(passage.trim().split(/\s+/).length / (Math.max(elapsed, 1) / 60));
     var finalAcc = calcAccuracy();
     finished = true;
     typeArea.disabled = true;
@@ -240,8 +240,8 @@ function showFinish(wpm, acc) {
   document.getElementById('fin-time').textContent = Math.round(elapsed) + 's';
   document.getElementById('fin-words').textContent = passage.trim().split(/\s+/).length;
   finCard.style.display = 'block';
-  history.unshift({ wpm: wpm, acc: acc, time: new Date().toLocaleTimeString() });
-  if (history.length > 10) history.pop();
+  pastRuns.unshift({ wpm: wpm, acc: acc, time: new Date().toLocaleTimeString() });
+  if (pastRuns.length > 10) pastRuns.pop();
   renderHistory();
 }
 
@@ -284,10 +284,10 @@ function renderControls() {
 function renderHistory() {
   var card = document.getElementById('history-card');
   var list = document.getElementById('history-list');
-  if (!history.length) { card.style.display = 'none'; return; }
+  if (!pastRuns.length) { card.style.display = 'none'; return; }
   card.style.display = 'block';
   list.innerHTML = '';
-  history.forEach(function(h) {
+  pastRuns.forEach(function(h) {
     var row = document.createElement('div'); row.className = 'hist-row';
     var r = wpmRating(h.wpm);
     row.innerHTML =
